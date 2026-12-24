@@ -13,7 +13,7 @@
 [![Data Safety](https://img.shields.io/badge/Repo%20Data-100%25%20Synthetic%20%2F%20No%20PII-475569?style=flat-square)](#security-guardrails--known-limitations)
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions%20%2B%20Docker-334155?style=flat-square)](#quick-start-under-10-minutes)
 
-[Problem & Solution](#problem--solution) · [Architecture Diagrams](#architecture-diagrams) · [Phase 2 Features](#end-to-end-phase-2-functionalities) · [Source Spotlight](#source-code-spotlight) · [Measured Evals](#measured-evaluation-results) · [Quick Start](#quick-start-under-10-minutes)
+[Problem & Solution](#problem--solution) · [Architecture Diagrams](#architecture-diagrams) · [Phase 2 Features](#end-to-end-phase-2-functionalities) · [Measured Evals](#measured-evaluation-results) · [Quick Start](#quick-start-under-10-minutes)
 
 </div>
 
@@ -242,85 +242,6 @@ certverify/
 
 ---
 
-## Source Code Spotlight
-
-Selected key excerpts illustrating **why** the architecture avoids common LLM pitfalls (not dumping full source files):
-
-### 1. Single Issue Date vs. Date Range — `backend/app/rule_engine.py`
-Real vendor credentials (Oracle, AWS, Google, Microsoft) print one issue date and often omit college roll numbers. Treating them like 8-week internships causes false `DATE_INVALID` / `SHORT_DURATION` rejections.
-
-```python
-elif e_dt and not s_dt:
-    # Single Issue Date (standard for Oracle, AWS, Google, Microsoft certs)
-    in_window = not (ws and we and (e_dt < ws or e_dt > we))
-    if not in_window:
-        checks.append(RuleCheckResult(
-            code="OUTSIDE_AY_WINDOW",
-            label="Issue Date",
-            status="fail",
-            detail=f"Issued {f.end_date}, outside AY {rules.academicYear}.",
-            blocking=True,
-        ))
-    else:
-        checks.append(RuleCheckResult(
-            code="ISSUE_DATE_VALID",
-            label="Issue Date",
-            status="pass",
-            detail=f"Valid issue date {f.end_date} within AY {rules.academicYear}.",
-            blocking=False,
-        ))
-```
-
-### 2. PII Redaction Before Logging — `backend/app/pii.py`
-
-```python
-_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]{1,2})[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
-_PHONE_RE = re.compile(r"\b(?:\+?91[\s-]?)?[6-9]\d{9}\b")
-_ROLL_RE = re.compile(r"\b([A-Z]{2,5})-(\d{2,4})\b")
-
-def redact_text(text: str) -> str:
-    if not text:
-        return ""
-    out = _EMAIL_RE.sub(r"\1***@\2", text)
-    out = _PHONE_RE.sub("[PHONE_REDACTED]", out)
-    return _ROLL_RE.sub(r"\1-***", out)
-```
-
-### 3. Explicit Human-Clicked Mail Delivery — `backend/app/integrations.py`
-
-```python
-def send_email_approved(to_email: str, subject: str, body: str, settings: Settings):
-    msg = EmailMessage()
-    msg["To"], msg["Subject"] = to_email, subject
-    msg["From"] = settings.smtp_from or settings.smtp_user or settings.demo_faculty_email
-    msg.set_content(body)
-
-    if settings.smtp_user and settings.smtp_password:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
-            server.starttls()
-            server.login(settings.smtp_user, settings.smtp_password)
-            server.send_message(msg)
-        return True, "smtp", None, f"Email delivered to {to_email}."
-```
-
-### 4. Key API Endpoints — `backend/app/main.py`
-
-| Method | Endpoint | Auth | Purpose |
-| --- | --- | :---: | --- |
-| `GET` | `/api/health` | Public | Reports `extractorMode`, `mailSendMode`, `googleClientId` |
-| `POST` | `/api/auth/login` | Public | Email/password login returning HMAC Bearer token |
-| `POST` | `/api/auth/google` | Public | Verifies Google GIS ID token & issues session token |
-| `GET` | `/api/state` | Bearer | Returns records, roster, policy `v2.3`, ledger, drafts, logs & evals |
-| `POST` | `/api/certificates/upload` | Bearer | Real PDF/JPG/PNG upload → SHA-256 → extract → rule check (`isEvalCase=False`) |
-| `GET` | `/api/files/{cert_id}` | Bearer | Streams uploaded certificate securely to Preview canvas |
-| `PATCH` | `/api/certificates/{cert_id}/fields` | Bearer | Persists coordinator edits & re-evaluates rules |
-| `POST` | `/api/certificates/{cert_id}/decision` | Bearer | Saves `APPROVED` / `REJECTED` / `REUPLOAD_REQUESTED` & queues sheet row |
-| `POST` | `/api/mail/send` | Bearer | Sends pre-filled email via SMTP / Gmail API only after human click |
-| `PUT` | `/api/policy` | Bearer | Updates versioned thresholds & 130-issuer whitelist |
-| `POST` | `/api/evals/run` | Bearer | Re-scores frozen 56-case Phase 1 benchmark |
-
----
-
 ## Measured Evaluation Results
 
 Computed directly by `backend/app/eval_runner.py` on **n = 56 frozen synthetic certificates** under **Policy `v2.3`** (130 verified issuers):
@@ -350,23 +271,7 @@ Computed directly by `backend/app/eval_runner.py` on **n = 56 frozen synthetic c
 
 ## Quick Start (Under 10 Minutes)
 
-### Option 1 — One-Click (Windows)
-Double-click **`start.bat`**, then open **`http://localhost:8000`**.
-
-### Option 2 — Local Dev (Hot Reload)
-```powershell
-# Terminal 1 — FastAPI backend (auto-loads .env!)
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-
-# Terminal 2 — React UI (http://localhost:5173, proxies /api -> :8000)
-cd ..
-npm install
-npm run dev
-```
-
-### Option 3 — Docker
+### Run with Docker
 ```powershell
 docker compose up --build
 # Open http://localhost:8000
@@ -381,18 +286,6 @@ docker compose up --build
 | `GOOGLE_CLIENT_ID` | Optional | Activates official **Continue with Google** sign-in |
 | `GOOGLE_ALLOWED_DOMAINS` | Optional | Restricts Google Sign-In to specific domains (e.g., `college.edu`) |
 | `GOOGLE_ACCESS_TOKEN` / `GOOGLE_SHEET_ID` | Optional | Enables direct Google Sheets append & Gmail API sending |
-
-### Run Verification Tests
-```powershell
-# Backend unit & API tests (9/9 passing)
-cd backend
-$env:PYTHONPATH="."; pytest -v
-
-# Frontend typecheck & production build
-cd ..
-npm run typecheck
-npm run build
-```
 
 ---
 
