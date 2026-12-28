@@ -65,7 +65,7 @@ def _sign_token(
     role: UserRole,
     secret: str,
     roll_no: str | None = None,
-    ttl_seconds: int = 86400,
+    ttl_seconds: int = 604800,
 ) -> str:
     payload = {
         "sub": email.lower().strip(),

@@ -9,7 +9,7 @@ import {
 } from './data/syntheticDataset';
 import { evaluateRecord, maskEmail } from './engine/ruleEngine';
 import { runEvalSuite } from './engine/evalRunner';
-import { api } from './api';
+import { ApiError, api } from './api';
 import type {
   CertificateRecord,
   EvaluationResult,
@@ -235,6 +235,17 @@ export default function App() {
     });
   }, []);
 
+  const handleAuthExpired = useCallback(
+    (msg = 'Session expired — please sign in again.') => {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_META_KEY);
+      setToken(null);
+      setSignedInUser(null);
+      showToast(msg);
+    },
+    [showToast]
+  );
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -247,7 +258,17 @@ export default function App() {
         setBackendConnected(true);
         if (token) {
           if (userRole === 'student') {
-            return;
+            try {
+              await api.getStudentState(token);
+              return;
+            } catch (err) {
+              if (cancelled) return;
+              if (err instanceof ApiError && err.status === 401) {
+                handleAuthExpired('Your student session expired — please sign in again.');
+                return;
+              }
+              return;
+            }
           }
           try {
             await hydrateFromBackend(token);
@@ -666,6 +687,9 @@ export default function App() {
           rollNo={userRollNo}
           backendConnected={backendConnected}
           onSignOut={handleSignOut}
+          onAuthExpired={() =>
+            handleAuthExpired('Your student session expired — please sign in again.')
+          }
           onToast={showToast}
         />
         {toast && (

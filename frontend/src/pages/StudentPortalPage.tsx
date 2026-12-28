@@ -21,7 +21,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { api } from '../api';
+import { ApiError, api } from '../api';
 import { BrandMark } from '../components/Sidebar';
 import { DecisionBadge } from '../components/StatusBadge';
 import type {
@@ -41,6 +41,7 @@ interface StudentPortalPageProps {
   rollNo?: string | null;
   backendConnected: boolean;
   onSignOut: () => void;
+  onAuthExpired: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -144,6 +145,7 @@ export function StudentPortalPage({
   rollNo,
   backendConnected,
   onSignOut,
+  onAuthExpired,
   onToast,
 }: StudentPortalPageProps) {
   const [tab, setTab] = useState<StudentTab>('dashboard');
@@ -225,11 +227,15 @@ export function StudentPortalPage({
           : data.notifications[0] ?? null
       );
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onAuthExpired();
+        return;
+      }
       onToast(err instanceof Error ? err.message : 'Could not load student dashboard.');
     } finally {
       setLoading(false);
     }
-  }, [backendConnected, token, onToast]);
+  }, [backendConnected, token, onAuthExpired, onToast]);
 
   useEffect(() => {
     refreshState();
@@ -264,6 +270,10 @@ export function StudentPortalPage({
       onToast(res.message);
       setTab('dashboard');
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onAuthExpired();
+        return;
+      }
       onToast(err instanceof Error ? err.message : 'Upload failed.');
     } finally {
       setUploading(false);
@@ -307,6 +317,10 @@ export function StudentPortalPage({
       setRagCitations(res.citations);
       setRagMode(res.mode);
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onAuthExpired();
+        return;
+      }
       onToast(err instanceof Error ? err.message : 'Policy query failed.');
     } finally {
       setRagBusy(false);
