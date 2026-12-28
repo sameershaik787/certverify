@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, GraduationCap, Lock, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap, ShieldCheck } from 'lucide-react';
 import { BrandMark } from '../components/Sidebar';
 import type { UserRole } from '../types';
 
@@ -24,7 +24,6 @@ declare global {
 
 interface LoginViewProps {
   googleClientId?: string | null;
-  backendConnected: boolean;
   onLogin: (payload: {
     email: string;
     password: string;
@@ -48,7 +47,6 @@ function GoogleIcon() {
 
 export function LoginView({
   googleClientId,
-  backendConnected,
   onLogin,
   onGoogleLogin,
 }: LoginViewProps) {
@@ -331,15 +329,6 @@ export function LoginView({
                 : 'Enter Student Portal'}
             </button>
           </form>
-
-          <div className="mt-4 flex items-center gap-2 rounded-[8px] border border-[#e5e9f0] bg-[#f8fafc] p-2.5 text-[11.5px] text-[#64748b]">
-            <Lock size={13} className="shrink-0 text-[#2563eb]" />
-            <span>
-              {backendConnected
-                ? 'Backend API connected — RBAC, RAG, AI tips & SMTP mail ready.'
-                : 'Backend server offline — run start.bat to enable Live API, OCR & SMTP.'}
-            </span>
-          </div>
         </div>
       </div>
     </div>

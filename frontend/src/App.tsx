@@ -670,7 +670,6 @@ export default function App() {
     return (
       <LoginView
         googleClientId={googleClientId}
-        backendConnected={backendConnected}
         onLogin={handleLogin}
         onGoogleLogin={handleGoogleLogin}
       />
