@@ -1,6 +1,6 @@
 # CertiVerify
 
-> **FDE-style capstone project** — Human-in-the-loop **College Certificate Verification Workbench** with a **Student Portal**, **Hybrid Policy RAG**, **AI Pre-Check Suggestions**, **Deterministic Rule Engine (`Policy v2.3`, 130 issuers)**, **56-case Eval Suite**, and **Approval-Gated Auto-Email Binding**.
+> — Human-in-the-loop **College Certificate Verification Workbench** with a **Student Portal**, **Hybrid Policy RAG**, **AI Pre-Check Suggestions**, **Deterministic Rule Engine (`Policy v2.3`, 130 issuers)**, **56-case Eval Suite**, and **Approval-Gated Auto-Email Binding**.
 
 [![CI](https://github.com/sameershaik787/certverify/actions/workflows/ci.yml/badge.svg)](https://github.com/sameershaik787/certverify/actions/workflows/ci.yml)
 ![Stack](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript%20%2B%20Vite-2563eb)
