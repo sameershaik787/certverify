@@ -1,0 +1,26 @@
+# Secrets & local env
+.env
+*.pem
+credentials.json
+token.json
+
+# Runtime data & uploaded files (never commit student certificates!)
+/backend/data/
+/data/
+/uploads/
+*.db
+*.db-shm
+*.db-wal
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Frontend build / deps
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+*.tsbuildinfo

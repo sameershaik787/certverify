@@ -1,0 +1,17 @@
+services:
+  certiverify:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - CERTIVERIFY_DATA_DIR=/app/data
+      - CERTIVERIFY_STATIC_DIR=/app/dist
+    volumes:
+      - certiverify_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  certiverify_data:
