@@ -8,6 +8,7 @@ import {
   FileText,
   Home,
   Lightbulb,
+  LogIn,
   LogOut,
   Mail,
   MailOpen,
@@ -477,19 +478,28 @@ export function StudentPortalPage({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="hidden text-right sm:block">
-              <div className="text-[12.5px] font-semibold text-[#0f172a]">{studentName}</div>
-              <div className="font-mono text-[10.5px] text-[#64748b]">
+              <div className="text-[12.5px] font-semibold leading-tight text-[#0f172a]">{studentName}</div>
+              <div className="font-mono text-[10.5px] leading-tight text-[#64748b]">
                 {studentEmail}
                 {rollNo ? ` · ${rollNo}` : ''}
               </div>
             </div>
             <button
               type="button"
+              onClick={onSignOut}
+              title="Login / Sign up / Switch role"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 text-[12px] font-semibold text-[#0f172a] transition-colors hover:border-[#2563eb] hover:bg-[#eff6ff] hover:text-[#2563eb]"
+            >
+              <LogIn size={13.5} />
+              <span className="hidden md:inline">Login / Sign up</span>
+            </button>
+            <button
+              type="button"
               onClick={refreshState}
               title="Refresh status"
-              className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#e5e9f0] bg-white text-[#475569] hover:bg-[#f8fafc]"
+              className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-[#e5e9f0] bg-white text-[#475569] hover:bg-[#f8fafc]"
             >
               <RefreshCw size={14} />
             </button>
@@ -499,7 +509,7 @@ export function StudentPortalPage({
                 setReuploadTarget(null);
                 fileInputRef.current?.click();
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[#2563eb] px-3 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.3)] hover:bg-[#1d4ed8]"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-[#2563eb] px-3 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.3)] hover:bg-[#1d4ed8]"
             >
               <UploadCloud size={14} />
               Upload

@@ -731,9 +731,12 @@ export default function App() {
           activeCertId={activeRecord?.id}
           pendingCount={pendingCount}
           backendConnected={backendConnected}
+          userName={userName}
+          userEmail={signedInUser}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenNotifications={() => setRoute('queue')}
           onImportBatch={() => setUploadOpen(true)}
+          onOpenAuth={handleSignOut}
         />
 
         <main className="flex-1 overflow-y-auto px-6 py-5">

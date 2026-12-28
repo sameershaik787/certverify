@@ -239,14 +239,13 @@ def create_app() -> FastAPI:
             if dom not in s.google_allowed_domains:
                 raise HTTPException(status_code=403, detail=f"Domain @{dom} is not permitted.")
 
-        role: UserRole = (
-            "faculty_coordinator"
-            if (email in s.faculty_emails or body.preferredRole == "faculty_coordinator")
-            and (email in s.faculty_emails or not s.faculty_emails)
-            else "student"
-        )
         role_notice: str | None = None
-        if body.preferredRole == "faculty_coordinator" and role == "student":
+        if body.preferredRole == "student":
+            role: UserRole = "student"
+        elif email in s.faculty_emails or not s.faculty_emails:
+            role = "faculty_coordinator"
+        else:
+            role = "student"
             role_notice = (
                 f"{email} is not on the faculty allowlist — signed you into the Student Portal instead."
             )
