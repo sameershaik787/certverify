@@ -191,8 +191,10 @@ export function LoginView({
             </button>
           </div>
 
-          <h1 className="mt-5 text-[17px] font-bold text-[#0f172a]">
-            {role === 'faculty_coordinator' ? 'Faculty sign in' : 'Student sign in'}
+          <h1 className="mt-5 text-[18px] font-bold text-[#0f172a]">
+            {role === 'faculty_coordinator'
+              ? 'Faculty Login / Sign in'
+              : 'Student Login / Sign up'}
           </h1>
           <p className="mt-1 text-[12.5px] text-[#64748b]">
             {role === 'faculty_coordinator'
