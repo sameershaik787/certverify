@@ -404,63 +404,66 @@ export function StudentPortalPage({
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[#f5f7fa] text-[#0f172a]">
-      {/* Slim 68px icon-rail sidebar matching faculty console */}
-      <aside className="flex h-full w-[68px] shrink-0 flex-col items-center justify-between border-r border-[#e5e9f0] bg-white py-3.5">
-        <div className="flex flex-col items-center gap-5">
+      {/* Clean slim icon-rail sidebar matching faculty console */}
+      <aside className="flex h-full w-[70px] shrink-0 flex-col items-center justify-between border-r border-[#e8ecf2] bg-white py-4">
+        <div className="flex w-full flex-col items-center gap-6">
           <button
             type="button"
             onClick={() => setTab('dashboard')}
             title="CertiVerify — Student Portal"
             className="transition-transform hover:scale-105"
           >
-            <BrandMark size={32} />
+            <BrandMark size={34} />
           </button>
 
-          <nav className="flex flex-col items-center gap-1.5" aria-label="Student navigation">
+          <nav className="flex w-full flex-col items-center gap-1.5" aria-label="Student navigation">
             {navItems.map(({ key, label, Icon, dot }) => {
               const active = tab === key;
               return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setTab(key)}
-                  title={label}
-                  aria-label={label}
-                  className={`relative flex h-11 w-11 items-center justify-center rounded-[10px] transition-all ${
-                    active
-                      ? 'bg-[#eff6ff] text-[#2563eb] shadow-[inset_0_0_0_1px_#bfdbfe]'
-                      : 'text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
-                  }`}
-                >
-                  <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
-                  {dot !== undefined && (
+                <div key={key} className="relative flex w-full justify-center">
+                  {active && (
                     <span
-                      className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-white ${
-                        key === 'mails' || key === 'submissions' ? 'bg-[#ef4444]' : 'bg-[#2563eb]'
-                      }`}
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-[#2563eb]"
                     />
                   )}
-                </button>
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTab(key)}
+                    title={label}
+                    aria-label={label}
+                    className={`relative flex h-11 w-11 items-center justify-center rounded-[11px] transition-all ${
+                      active
+                        ? 'bg-[#eff6ff] text-[#2563eb]'
+                        : 'text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
+                    }`}
+                  >
+                    <Icon size={19} strokeWidth={active ? 2.2 : 1.75} />
+                    {dot !== undefined && (
+                      <span
+                        className={`absolute right-2 top-2 h-2 w-2 rounded-full ring-2 ring-white ${
+                          key === 'mails' || key === 'submissions' ? 'bg-[#ef4444]' : 'bg-[#2563eb]'
+                        }`}
+                      />
+                    )}
+                  </button>
+                </div>
               );
             })}
           </nav>
         </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <div
-            title={backendConnected ? 'Backend Connected' : 'Backend Offline'}
-            className={`h-2.5 w-2.5 rounded-full ring-4 ${
-              backendConnected ? 'bg-[#22c55e] ring-[#dcfce7]' : 'bg-[#f59e0b] ring-[#fef3c7]'
-            }`}
-          />
+        <div className="flex w-full flex-col items-center gap-1.5">
+          <div className="mb-1.5 h-[1px] w-8 bg-[#e8ecf2]" />
           <button
             type="button"
             onClick={onSignOut}
             title="Sign out"
             aria-label="Sign out"
-            className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[#64748b] hover:bg-[#fef2f2] hover:text-[#ef4444]"
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[#64748b] transition-colors hover:bg-[#fef2f2] hover:text-[#ef4444]"
           >
-            <LogOut size={16} />
+            <LogOut size={17} strokeWidth={1.8} />
           </button>
         </div>
       </aside>
@@ -468,51 +471,46 @@ export function StudentPortalPage({
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Clean Top Header */}
-        <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#e5e9f0] bg-white px-6">
+        <header className="flex h-[64px] shrink-0 items-center justify-between border-b border-[#e8ecf2] bg-white/95 px-6 backdrop-blur-sm">
           <div className="flex items-center gap-3">
-            <h1 className="text-[16px] font-bold tracking-[-0.01em] text-[#0f172a]">
+            <h1 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[#0f172a]">
               {tabTitles[tab]}
             </h1>
-            <span className="rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563eb] ring-1 ring-[#bfdbfe]">
+            <span className="rounded-md border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563eb]">
               Student Portal
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="hidden text-right sm:block">
-              <div className="text-[12.5px] font-semibold leading-tight text-[#0f172a]">{studentName}</div>
-              <div className="font-mono text-[10.5px] leading-tight text-[#64748b]">
-                {studentEmail}
-                {rollNo ? ` · ${rollNo}` : ''}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onSignOut}
-              title="Login / Sign up / Switch role"
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 text-[12px] font-semibold text-[#0f172a] transition-colors hover:border-[#2563eb] hover:bg-[#eff6ff] hover:text-[#2563eb]"
-            >
-              <LogIn size={13.5} />
-              <span className="hidden md:inline">Login / Sign up</span>
-            </button>
             <button
               type="button"
               onClick={refreshState}
               title="Refresh status"
-              className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-[#e5e9f0] bg-white text-[#475569] hover:bg-[#f8fafc]"
+              aria-label="Refresh status"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-[#e5e9f0] bg-white text-[#475569] transition-colors hover:border-[#cbd5e1] hover:bg-[#f8fafc] hover:text-[#0f172a]"
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={15} />
             </button>
+            <div className="mx-0.5 hidden h-5 w-[1px] bg-[#e5e9f0] sm:block" />
             <button
               type="button"
               onClick={() => {
                 setReuploadTarget(null);
                 fileInputRef.current?.click();
               }}
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-[#2563eb] px-3 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.3)] hover:bg-[#1d4ed8]"
+              className="inline-flex h-[38px] items-center gap-1.5 rounded-[10px] bg-[#2563eb] px-4 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.28)] transition-all hover:bg-[#1d4ed8]"
             >
-              <UploadCloud size={14} />
-              Upload
+              <UploadCloud size={15} />
+              <span>Upload</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={`${studentEmail} — Login / Sign up / Switch role`}
+              className="inline-flex h-[38px] items-center gap-1.5 rounded-[10px] border border-[#e2e8f0] bg-white px-3.5 text-[12.5px] font-semibold text-[#334155] transition-all hover:border-[#2563eb]/40 hover:bg-[#eff6ff] hover:text-[#2563eb]"
+            >
+              <LogIn size={14} strokeWidth={2} />
+              <span className="hidden sm:inline">Login / Sign up</span>
             </button>
           </div>
         </header>

@@ -720,7 +720,6 @@ export default function App() {
         draftCount={drafts.length}
         evalCount={evalSummary.datasetSize}
         policyVersion={rules.version}
-        backendConnected={backendConnected}
         onResetDemo={handleResetDemo}
         onSignOut={handleSignOut}
       />
@@ -730,9 +729,6 @@ export default function App() {
           route={route}
           activeCertId={activeRecord?.id}
           pendingCount={pendingCount}
-          backendConnected={backendConnected}
-          userName={userName}
-          userEmail={signedInUser}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenNotifications={() => setRoute('queue')}
           onImportBatch={() => setUploadOpen(true)}

@@ -18,7 +18,6 @@ interface SidebarProps {
   draftCount: number;
   evalCount: number;
   policyVersion: string;
-  backendConnected: boolean;
   onResetDemo: () => void;
   onSignOut: () => void;
 }
@@ -39,20 +38,19 @@ export function BrandMark({ size = 28 }: { size?: number }) {
 }
 
 /**
- * Slim modern icon-rail navigation inspired by crisp enterprise approval consoles.
+ * Clean slim icon-rail sidebar with crisp left active indicator bar.
  */
 export function Sidebar({
   route,
   onNavigate,
   pendingCount,
   draftCount,
-  backendConnected,
   onResetDemo,
   onSignOut,
 }: SidebarProps) {
   const items: { key: RouteKey; label: string; Icon: typeof Home; dot?: number }[] = [
     { key: 'overview', label: 'Overview', Icon: Home },
-    { key: 'review', label: 'Approval Inspector', Icon: LayoutGrid, dot: pendingCount > 0 ? pendingCount : undefined },
+    { key: 'review', label: 'Approval Workbench', Icon: LayoutGrid, dot: pendingCount > 0 ? pendingCount : undefined },
     { key: 'queue', label: 'Review Queue', Icon: Table2 },
     { key: 'evals', label: 'Evaluation Suite', Icon: FlaskConical },
     { key: 'rules', label: 'Policy Rules', Icon: SlidersHorizontal },
@@ -60,73 +58,73 @@ export function Sidebar({
   ];
 
   return (
-    <aside className="flex h-full w-[68px] shrink-0 flex-col items-center justify-between border-r border-[#e5e9f0] bg-white py-3.5">
-      <div className="flex flex-col items-center gap-5">
+    <aside className="flex h-full w-[70px] shrink-0 flex-col items-center justify-between border-r border-[#e8ecf2] bg-white py-4">
+      <div className="flex w-full flex-col items-center gap-6">
         <button
           type="button"
           onClick={() => onNavigate('overview')}
-          title="CertiVerify — Overview"
+          title="CertiVerify — Dashboard"
           className="transition-transform hover:scale-105"
         >
-          <BrandMark size={32} />
+          <BrandMark size={34} />
         </button>
 
-        <nav className="flex flex-col items-center gap-1.5" aria-label="Primary navigation">
+        <nav className="flex w-full flex-col items-center gap-1.5" aria-label="Primary navigation">
           {items.map(({ key, label, Icon, dot }) => {
             const active = route === key;
             return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onNavigate(key)}
-                title={label}
-                aria-label={label}
-                className={`relative flex h-11 w-11 items-center justify-center rounded-[10px] transition-all ${
-                  active
-                    ? 'bg-[#eff6ff] text-[#2563eb] shadow-[inset_0_0_0_1px_#bfdbfe]'
-                    : 'text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
-                }`}
-              >
-                <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
-                {dot !== undefined && (
+              <div key={key} className="relative flex w-full justify-center">
+                {active && (
                   <span
-                    className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-white ${
-                      key === 'review' ? 'bg-[#f59e0b]' : 'bg-[#2563eb]'
-                    }`}
+                    aria-hidden="true"
+                    className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-[#2563eb]"
                   />
                 )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(key)}
+                  title={label}
+                  aria-label={label}
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-[11px] transition-all ${
+                    active
+                      ? 'bg-[#eff6ff] text-[#2563eb]'
+                      : 'text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
+                  }`}
+                >
+                  <Icon size={19} strokeWidth={active ? 2.2 : 1.75} />
+                  {dot !== undefined && (
+                    <span
+                      className={`absolute right-2 top-2 h-2 w-2 rounded-full ring-2 ring-white ${
+                        key === 'review' ? 'bg-[#f59e0b]' : 'bg-[#2563eb]'
+                      }`}
+                    />
+                  )}
+                </button>
+              </div>
             );
           })}
         </nav>
       </div>
 
-      <div className="flex flex-col items-center gap-2">
-        <div
-          title={backendConnected ? 'FastAPI Backend Connected' : 'Local Browser Sandbox'}
-          className={`h-2.5 w-2.5 rounded-full ring-4 ${
-            backendConnected
-              ? 'bg-[#22c55e] ring-[#dcfce7]'
-              : 'bg-[#f59e0b] ring-[#fef3c7]'
-          }`}
-        />
+      <div className="flex w-full flex-col items-center gap-1.5">
+        <div className="mb-1.5 h-[1px] w-8 bg-[#e8ecf2]" />
         <button
           type="button"
           onClick={onResetDemo}
           title="Reset demo data"
           aria-label="Reset demo data"
-          className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a]"
+          className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[#64748b] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a]"
         >
-          <RotateCcw size={16} />
+          <RotateCcw size={17} strokeWidth={1.8} />
         </button>
         <button
           type="button"
           onClick={onSignOut}
           title="Sign out"
           aria-label="Sign out"
-          className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[#64748b] hover:bg-[#fef2f2] hover:text-[#ef4444]"
+          className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[#64748b] transition-colors hover:bg-[#fef2f2] hover:text-[#ef4444]"
         >
-          <LogOut size={16} />
+          <LogOut size={17} strokeWidth={1.8} />
         </button>
       </div>
     </aside>
