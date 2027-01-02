@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, GraduationCap, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, FileCheck2, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react';
 import { BrandMark } from '../components/Sidebar';
 import type { UserRole } from '../types';
 
@@ -45,6 +45,9 @@ function GoogleIcon() {
   );
 }
 
+/**
+ * Clean enterprise Login / Sign up view with a subtle CertiVerify branded overlay background.
+ */
 export function LoginView({
   googleClientId,
   onLogin,
@@ -126,7 +129,11 @@ export function LoginView({
     setSubmitting(true);
     try {
       await onLogin({
-        email: email.trim() || (role === 'student' ? 'student.demo@demo-college.edu' : 'coordinator.cse@demo-college.edu'),
+        email:
+          email.trim() ||
+          (role === 'student'
+            ? 'student.demo@demo-college.edu'
+            : 'coordinator.cse@demo-college.edu'),
         password,
         role,
         name: role === 'student' && studentName.trim() ? studentName.trim() : undefined,
@@ -140,21 +147,86 @@ export function LoginView({
   };
 
   return (
-    <div className="flex min-h-full w-full items-center justify-center bg-[#f5f7fa] px-4 py-10">
-      <div className="w-full max-w-[426px]">
-        <div className="mb-6 flex items-center gap-3">
-          <BrandMark size={34} />
-          <div>
-            <div className="text-[18px] font-bold tracking-[-0.02em] text-[#0f172a]">
-              CertiVerify
-            </div>
-            <div className="text-[12.5px] text-[#64748b]">
-              Modern Certificate Approval &amp; Student Portal
-            </div>
+    <div className="relative flex min-h-full w-full items-center justify-center overflow-hidden bg-[#f4f7fc] px-4 py-10">
+      {/* Subtle Architectural Grid + Ambient Brand Washes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.11) 0%, transparent 42%), ' +
+            'radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.09) 0%, transparent 46%), ' +
+            'radial-gradient(circle at 80% 14%, rgba(16, 185, 129, 0.06) 0%, transparent 32%), ' +
+            'linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px), ' +
+            'linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px',
+        }}
+      />
+
+      {/* Oversized Translucent CertiVerify Watermark Layer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex select-none flex-col items-center justify-center overflow-hidden"
+      >
+        <div className="font-display whitespace-nowrap text-[clamp(84px,16vw,210px)] font-extrabold leading-none tracking-[-0.045em] text-[#2563eb]/[0.045]">
+          CertiVerify
+        </div>
+        <div className="mt-2 whitespace-nowrap font-mono text-[13px] font-semibold uppercase tracking-[0.42em] text-[#0f172a]/[0.06]">
+          Academic Credential Verification
+        </div>
+      </div>
+
+      {/* Subtle Floating Glass Verification Motifs (Desktop Only) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[6%] top-[18%] hidden w-[210px] -rotate-6 rounded-[14px] border border-[#cbd5e1]/60 bg-white/55 p-3.5 shadow-[0_12px_36px_rgba(15,23,42,0.06)] backdrop-blur-[3px] lg:block"
+      >
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#15803d]">
+            <CheckCircle2 size={13} />
+            Verified
+          </span>
+          <span className="font-mono text-[9.5px] text-[#94a3b8]">v2.3</span>
+        </div>
+        <div className="mt-2.5 h-2 w-3/4 rounded-full bg-[#e2e8f0]/80" />
+        <div className="mt-1.5 h-2 w-1/2 rounded-full bg-[#e2e8f0]/60" />
+        <div className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-[#64748b]">
+          <FileCheck2 size={11} className="text-[#2563eb]" />
+          <span>Issuer whitelisted</span>
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[16%] right-[6%] hidden w-[220px] rotate-6 rounded-[14px] border border-[#cbd5e1]/60 bg-white/55 p-3.5 shadow-[0_12px_36px_rgba(15,23,42,0.06)] backdrop-blur-[3px] lg:block"
+      >
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#2563eb]">
+          <Sparkles size={13} />
+          <span>Policy RAG Check</span>
+        </div>
+        <div className="mt-2.5 h-2 w-5/6 rounded-full bg-[#dbeafe]/85" />
+        <div className="mt-1.5 h-2 w-2/3 rounded-full bg-[#e2e8f0]/65" />
+        <div className="mt-3 flex items-center justify-between font-mono text-[9.5px] text-[#64748b]">
+          <span>§1.1 · p.1</span>
+          <span className="text-[#15803d]">100% cited</span>
+        </div>
+      </div>
+
+      {/* Main Clean Auth Card */}
+      <div className="relative z-10 w-full max-w-[428px]">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 rounded-[14px] bg-white p-1.5 shadow-[0_8px_24px_rgba(37,99,235,0.18)] ring-1 ring-[#e2e8f0]">
+            <BrandMark size={38} />
+          </div>
+          <div className="font-display text-[22px] font-extrabold tracking-[-0.03em] text-[#0f172a]">
+            CertiVerify
+          </div>
+          <div className="mt-0.5 text-[13px] text-[#64748b]">
+            Certificate Verification &amp; Student Approval Portal
           </div>
         </div>
 
-        <div className="soft-card p-6">
+        <div className="rounded-[16px] border border-[#e2e8f0]/90 bg-white/95 p-6 shadow-[0_20px_50px_rgba(15,23,42,0.08)] backdrop-blur-md">
           {/* 2-Role Segmented Switcher */}
           <div
             role="tablist"
@@ -191,7 +263,7 @@ export function LoginView({
             </button>
           </div>
 
-          <h1 className="mt-5 text-[18px] font-bold text-[#0f172a]">
+          <h1 className="font-display mt-5 text-[18px] font-bold text-[#0f172a]">
             {role === 'faculty_coordinator'
               ? 'Faculty Login / Sign in'
               : 'Student Login / Sign up'}
@@ -254,7 +326,7 @@ export function LoginView({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={role === 'student' ? 'you@college.edu' : 'coordinator.cse@demo-college.edu'}
-                className="h-[38px] w-full rounded-[8px] border border-[#cbd5e1] bg-[#f8fafc] px-3 text-[13px] text-[#0f172a] focus:bg-white"
+                className="h-[39px] w-full rounded-[9px] border border-[#cbd5e1] bg-[#f8fafc] px-3 text-[13px] text-[#0f172a] focus:bg-white"
               />
               {role === 'student' && (
                 <p className="mt-1 text-[11px] text-[#64748b]">
@@ -275,7 +347,7 @@ export function LoginView({
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="e.g. Shaik Sameer"
-                    className="h-[36px] w-full rounded-[8px] border border-[#cbd5e1] bg-[#f8fafc] px-3 text-[12.5px] text-[#0f172a] focus:bg-white"
+                    className="h-[37px] w-full rounded-[9px] border border-[#cbd5e1] bg-[#f8fafc] px-3 text-[12.5px] text-[#0f172a] focus:bg-white"
                   />
                 </div>
                 <div>
@@ -288,7 +360,7 @@ export function LoginView({
                     value={rollNo}
                     onChange={(e) => setRollNo(e.target.value)}
                     placeholder="e.g. 22CSE045"
-                    className="h-[36px] w-full rounded-[8px] border border-[#cbd5e1] bg-[#f8fafc] px-3 font-mono text-[12px] text-[#0f172a] focus:bg-white"
+                    className="h-[37px] w-full rounded-[9px] border border-[#cbd5e1] bg-[#f8fafc] px-3 font-mono text-[12px] text-[#0f172a] focus:bg-white"
                   />
                 </div>
               </div>
@@ -305,7 +377,7 @@ export function LoginView({
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-[38px] w-full rounded-[8px] border border-[#cbd5e1] bg-[#f8fafc] pl-3 pr-10 font-mono text-[12.5px] text-[#0f172a] focus:bg-white"
+                  className="h-[39px] w-full rounded-[9px] border border-[#cbd5e1] bg-[#f8fafc] pl-3 pr-10 font-mono text-[12.5px] text-[#0f172a] focus:bg-white"
                 />
                 <button
                   type="button"
@@ -322,7 +394,7 @@ export function LoginView({
             <button
               type="submit"
               disabled={submitting}
-              className="flex h-[40px] w-full items-center justify-center rounded-[9px] bg-[#2563eb] text-[13.5px] font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.3)] hover:bg-[#1d4ed8] disabled:opacity-60"
+              className="flex h-[42px] w-full items-center justify-center rounded-[10px] bg-[#2563eb] text-[13.5px] font-semibold text-white shadow-[0_2px_6px_rgba(37,99,235,0.28)] transition-all hover:bg-[#1d4ed8] disabled:opacity-60"
             >
               {submitting
                 ? 'Signing in...'
@@ -332,6 +404,10 @@ export function LoginView({
             </button>
           </form>
         </div>
+
+        <p className="mt-5 text-center text-[11.5px] text-[#94a3b8]">
+          Human-in-the-loop verification · Policy RAG · Role-based access
+        </p>
       </div>
     </div>
   );

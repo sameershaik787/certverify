@@ -171,19 +171,19 @@ Faculty Coordinator — CSE Department`;
 export default function App() {
   const initial = useMemo(() => loadLocalSeed(), []);
   const initialMeta = useMemo(() => loadUserMeta(), []);
-  const [signedInUser, setSignedInUser] = useState<string | null>(
-    initialMeta?.email ?? 'coordinator.cse@demo-college.edu'
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+  const [signedInUser, setSignedInUser] = useState<string | null>(() =>
+    localStorage.getItem(TOKEN_KEY) && initialMeta?.email ? initialMeta.email : null
   );
   const [userRole, setUserRole] = useState<UserRole>(
     initialMeta?.role ?? 'faculty_coordinator'
   );
   const [userName, setUserName] = useState<string>(
-    initialMeta?.name ?? 'Dr. S. Padmaja'
+    initialMeta?.name ?? 'Faculty Coordinator'
   );
   const [userRollNo, setUserRollNo] = useState<string | null>(
     initialMeta?.rollNo ?? null
   );
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [backendConnected, setBackendConnected] = useState(false);
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [extractorMode, setExtractorMode] = useState<'gemini_vision' | 'local_ocr' | 'manual_fallback'>('manual_fallback');
@@ -265,7 +265,6 @@ export default function App() {
               if (cancelled) return;
               if (err instanceof ApiError && err.status === 401) {
                 handleAuthExpired('Your student session expired — please sign in again.');
-                return;
               }
               return;
             }
@@ -273,23 +272,21 @@ export default function App() {
           try {
             await hydrateFromBackend(token);
             return;
-          } catch {
-            // token expired or wrong role — re-login as default faculty demo
+          } catch (err) {
+            if (cancelled) return;
+            if (err instanceof ApiError && err.status === 401) {
+              handleAuthExpired('Your session expired — please sign in again.');
+            } else {
+              localStorage.removeItem(TOKEN_KEY);
+              localStorage.removeItem(USER_META_KEY);
+              setToken(null);
+              setSignedInUser(null);
+            }
+            return;
           }
         }
-        const login = await api.login('coordinator.cse@demo-college.edu', 'demo-phase2-local', 'faculty_coordinator');
-        if (cancelled) return;
-        localStorage.setItem(TOKEN_KEY, login.token);
-        localStorage.setItem(
-          USER_META_KEY,
-          JSON.stringify({ email: login.email, name: login.name, role: login.role, rollNo: login.rollNo ?? null })
-        );
-        setToken(login.token);
-        setSignedInUser(login.email);
-        setUserRole(login.role);
-        setUserName(login.name);
-        setUserRollNo(login.rollNo ?? null);
-        await hydrateFromBackend(login.token);
+        // No saved token — always show the Login / Sign up page first (never auto-login)
+        setSignedInUser(null);
       } catch {
         if (!cancelled) setBackendConnected(false);
       }
@@ -610,7 +607,7 @@ export default function App() {
       setUserRollNo(res.rollNo ?? null);
       if (res.role === 'faculty_coordinator') {
         await hydrateFromBackend(res.token, true);
-        setRoute('review');
+        setRoute('overview');
       }
       showToast(
         res.role === 'student'
@@ -651,7 +648,7 @@ export default function App() {
     setUserRollNo(res.rollNo ?? null);
     if (res.role === 'faculty_coordinator') {
       await hydrateFromBackend(res.token, true);
-      setRoute('review');
+      setRoute('overview');
     }
     showToast(
       res.roleNotice ??
